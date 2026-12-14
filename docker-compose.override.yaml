@@ -1,0 +1,36 @@
+services:
+  kerf:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        KERF_PERSONA: ${KERF_PERSONA:-mech}   # "mech" достаточно для механического CAD; "full" тяжелее
+    container_name: kerf
+    restart: unless-stopped
+    # ports:
+    #   - "127.0.0.1:8080:8080"   # Только локально, nginx проксирует снаружи
+    environment:
+      - KERF_PUBLIC_URL=${KERF_PUBLIC_URL}   # например https://kerf.yourdomain.com
+      - KERF_TOKEN=${KERF_TOKEN}             # обязателен при заданном PUBLIC_URL
+      - LOCAL_MODE=true                       # режим одного пользователя, без входа
+      - JWT_SECRET=${JWT_SECRET:-change-me-random}
+      - PASSWORD_PEPPER=${PASSWORD_PEPPER:-change-me-random}
+    volumes:
+      - ${BIND_VOLUMES}/{PROJECT_NAME}/kerf-home:/root/.kerf                 # SQLite база и состояние
+      - ${BIND_VOLUMES}/{PROJECT_NAME}/kerf-storage:/data/storage            # файлы проектов
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      nginx_gateway_shared_network:
+
+volumes:
+  kerf-home:
+  kerf-storage:
+networks:
+  nginx_gateway_shared_network:
+    driver: bridge
+    external: true
