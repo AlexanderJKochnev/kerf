@@ -1,0 +1,140 @@
+@import "tailwindcss";
+@import "highlight.js/styles/github-dark.css";
+
+/* Editor 3-pane grid columns at ≥ lg. Driven by an inline `--kerf-editor-cols`
+ * custom property the JS sets on the container (Editor.jsx). Tailwind cannot
+ * emit arbitrary utility classes from runtime-interpolated strings — this CSS
+ * rule is the source of truth for the editor grid columns.
+ *
+ * With the unified right drawer (chat/activity/git as a single overlay),
+ * the grid no longer needs right-panel columns. The drawer overlays the canvas
+ * so the grid is always `240px 1fr` at ≥ lg. The CSS var is kept for backward
+ * compat (still set on the element) but the right-panel columns are dropped. */
+@media (min-width: 1024px) {
+  .kerf-editor-grid {
+    grid-template-columns: 240px 1fr;
+  }
+}
+
+/* Kerf design tokens. Final palette comes from the branding pass. */
+@theme {
+  --font-sans: "Inter", "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Geist", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Surfaces */
+  --color-ink-950: #0a0b0d;
+  --color-ink-900: #0f1115;
+  --color-ink-850: #14171c;
+  --color-ink-800: #1a1d24;
+  --color-ink-700: #232730;
+  --color-ink-600: #2d323d;
+  --color-ink-500: #3a4150;
+  --color-ink-400: #5a6275;
+  --color-ink-300: #8a93a6;
+  --color-ink-200: #b8bfcc;
+  --color-ink-100: #e2e6ee;
+  --color-ink-50:  #f4f6fa;
+
+  /* Brand: kerf yellow (cut-line) */
+  --color-kerf-50:  #fffbe6;
+  --color-kerf-100: #fff3a8;
+  --color-kerf-200: #ffe566;
+  --color-kerf-300: #ffd633;
+  --color-kerf-400: #f5c518;
+  --color-kerf-500: #d9a800;
+  --color-kerf-600: #a87f00;
+  --color-kerf-700: #6b5100;
+
+  /* Accents */
+  --color-cyan-edge: #6bd4ff;
+  --color-magenta-edge: #ff6bd4;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+/* Defensive h-scroll guard. Three layers because Safari/WebKit can defeat
+   any single one when `height: 100%` is set on the same element:
+   1. `max-width: 100vw` on body — makes overflow physically impossible
+      regardless of any rogue absolute / fixed-width child.
+   2. `overflow-x: clip` on html + body + #root — clips paint of any
+      rogue descendant. `clip` (not `hidden`) so `position: sticky` on
+      the header still works (sticky needs a non-clipping scroll
+      ancestor; html keeps overflow-y default → scrolls fine).
+   3. The body `max-width` covers older Safari that ignores `clip`. */
+body {
+  max-width: 100vw;
+}
+html, body, #root {
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background: var(--color-ink-950);
+  color: var(--color-ink-100);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Subtle selection */
+::selection {
+  background: var(--color-kerf-300);
+  color: var(--color-ink-950);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--color-ink-600); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-ink-500); }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ── Reduced-motion: neutralise non-essential animations app-wide ───────────
+ *
+ * When the OS/browser signals `prefers-reduced-motion: reduce` we:
+ *   • Collapse all CSS transitions to instant (duration → 0).
+ *   • Stop Tailwind animate-* keyframe animations (except animate-spin which
+ *     is used for loading spinners; those keep a drastically slowed 2s cycle
+ *     so users can still perceive that work is in progress).
+ *   • Freeze animate-pulse (skeleton loaders) — the opacity stays at 1 so
+ *     skeleton blocks remain visible without flashing.
+ *   • Freeze animate-bounce / animate-ping (purely decorative).
+ *
+ * Loading spinners (animate-spin) are intentionally kept active at a slower
+ * rate — they convey functional state (network request in progress) not
+ * decoration, so disabling them entirely would harm usability.
+ *
+ * Components that drive motion via JS (usePrefersReducedMotion hook) also
+ * read this media feature and skip their inline transition classes.           */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Loading spinners: keep spinning but much slower — still conveys "busy". */
+  .animate-spin {
+    animation-duration: 2s !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  /* Skeleton pulse: freeze at full opacity so content is visible. */
+  .animate-pulse {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  /* Purely decorative animations — stop completely. */
+  .animate-bounce,
+  .animate-ping {
+    animation: none !important;
+  }
+}

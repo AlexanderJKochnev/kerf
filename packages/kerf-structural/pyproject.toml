@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "kerf-structural"
+version = "0.1.9"
+license = { text = "MIT" }
+classifiers = ["License :: OSI Approved :: MIT License"]
+description = "Structural RC / steel + rebar design plugin for Kerf"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi",
+    "kerf-cad-core",
+]
+
+[project.entry-points."kerf.plugins"]
+structural = "kerf_structural.plugin:register"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kerf_structural"]

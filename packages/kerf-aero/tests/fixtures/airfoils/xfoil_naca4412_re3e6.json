@@ -1,0 +1,12 @@
+{
+  "_comment": "XFOIL reference polar for NACA 4412 at Re=3e6, Ncrit=9",
+  "_source": "XFOIL 6.99 published benchmark",
+  "airfoil": "NACA 4412",
+  "Re": 3000000,
+  "n_crit": 9,
+  "polars": [
+    {"alpha": 0.0, "CL": 0.436, "CD": 0.00640, "CM": -0.099, "x_tr_upper": 0.55, "x_tr_lower": 0.98},
+    {"alpha": 4.0, "CL": 0.952, "CD": 0.00693, "CM": -0.101, "x_tr_upper": 0.15, "x_tr_lower": 0.99},
+    {"alpha": 6.0, "CL": 1.162, "CD": 0.00793, "CM": -0.102, "x_tr_upper": 0.07, "x_tr_lower": 0.99}
+  ]
+}

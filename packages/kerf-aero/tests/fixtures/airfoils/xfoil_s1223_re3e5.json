@@ -1,0 +1,13 @@
+{
+  "_comment": "XFOIL reference data for Selig S1223 at Re=3e5, Ncrit=9",
+  "_source": "Selig et al. 1995 UIUC Summary of Low-Speed Airfoil Data Vol.1; XFOIL 6.99",
+  "airfoil": "Selig S1223",
+  "Re": 300000,
+  "n_crit": 9,
+  "polars": [
+    {"alpha": 0.0, "CL": 0.791, "CD": 0.02010, "CM": -0.183, "x_tr_upper": 0.10, "x_tr_lower": 0.95},
+    {"alpha": 4.0, "CL": 1.270, "CD": 0.02250, "CM": -0.189, "x_tr_upper": 0.05, "x_tr_lower": 0.99},
+    {"alpha": 8.0, "CL": 1.681, "CD": 0.02890, "CM": -0.195, "x_tr_upper": 0.02, "x_tr_lower": 0.99}
+  ],
+  "_note": "S1223 transition at alpha=0 from XFOIL e^9: x_tr_upper in [0.05, 0.20]"
+}

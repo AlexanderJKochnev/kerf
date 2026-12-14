@@ -1,0 +1,395 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# ---------------------------------------------------------------------------
+# kerf — meta-package that installs a named "persona" bundle of plugins.
+#
+# Cloud-deploy story
+# ------------------
+# Each pod type selects the minimal set of plugins it needs:
+#
+#   api-only      stateless API gateway + chat (no heavy compute)
+#   mech          full mechanical CAD stack (CAD, FEM, CAM, topology, mates)
+#   electronics   EDA / PCB / SPICE stack
+#   bim           building information modelling stack
+#   full          everything (monolith / development)
+#   compute-only  heavy compute workers only (no auth/API; behind internal LB)
+#
+# Install example:
+#   pip install -e .[mech]
+# ---------------------------------------------------------------------------
+
+[project]
+name = "kerf"
+version = "0.1.9"
+description = "Chat-driven CAD/EDA/BIM platform — meta package"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+# kerf-cli is the front-door: `pip install kerf` puts `kerf` on PATH.
+dependencies = ["kerf-cli>=0.1.0"]
+
+[project.optional-dependencies]
+
+# `pip install 'kerf[server]'` — self-host install: CLI + full runtime stack,
+# WITHOUT DMTAP-PUB (the "publish to the decentralized Workshop" feature,
+# §22). Delegates to kerf-cli[server] so the dep list is defined in one place.
+server = [
+    "kerf-cli[server]>=0.1.0",
+]
+
+# `pip install 'kerf[server,pub]'` — self-host install + DMTAP-PUB. kerf-pub
+# registers under the "kerf.plugins" entry-point group, so kerf-core picks
+# it up automatically once installed; nothing else to wire.
+pub = [
+    "kerf-cli[pub]>=0.1.0",
+]
+
+api-only = [
+    "kerf-core",
+    "kerf-auth",
+    "kerf-api",
+    "kerf-chat",
+    "kerf-v1",
+]
+
+mech = [
+    "kerf-core",
+    "kerf-auth",
+    "kerf-api",
+    "kerf-chat",
+    "kerf-cad-core",
+    "kerf-tess",
+    "kerf-fem",
+    "kerf-cam",
+    "kerf-topo",
+    "kerf-mates",
+]
+
+electronics = [
+    "kerf-core",
+    "kerf-auth",
+    "kerf-api",
+    "kerf-chat",
+    "kerf-electronics",
+]
+
+bim = [
+    "kerf-core",
+    "kerf-auth",
+    "kerf-api",
+    "kerf-chat",
+    "kerf-bim",
+]
+
+full = [
+    "kerf-core",
+    "kerf-auth",
+    "kerf-api",
+    "kerf-chat",
+    "kerf-v1",
+    "kerf-pub",
+    "kerf-cad-core",
+    "kerf-tess",
+    "kerf-fem",
+    "kerf-cam",
+    "kerf-topo",
+    "kerf-mates",
+    "kerf-electronics",
+    "kerf-bim",
+    "kerf-imports",
+    "kerf-render",
+    "kerf-workers",
+    "kerf-1dsim",
+    "kerf-aero",
+    "kerf-apparel",
+    "kerf-costing",
+    "kerf-entertainment",
+    "kerf-cfd",
+    "kerf-civil",
+    "kerf-composites",
+    "kerf-dental",
+    "kerf-energy",
+    "kerf-firmware",
+    "kerf-gdnt",
+    "kerf-horology",
+    "kerf-hvac",
+    "kerf-interior",
+    "kerf-landscape",
+    "kerf-lca",
+    "kerf-manufacturing",
+    "kerf-marine",
+    "kerf-microfluidics",
+    "kerf-mold",
+    "kerf-motion",
+    "kerf-optics",
+    "kerf-packaging",
+    "kerf-piping",
+    "kerf-plc",
+    "kerf-rules",
+    "kerf-silicon",
+    "kerf-slicing",
+    "kerf-structural",
+    "kerf-systems",
+    "kerf-textiles",
+    "kerf-wiring",
+    "kerf-woodworking",
+    "kerf-plm",
+]
+
+compute-only = [
+    "kerf-core",
+    "kerf-cad-core",
+    "kerf-tess",
+    "kerf-fem",
+    "kerf-cam",
+    "kerf-topo",
+    "kerf-mates",
+    "kerf-electronics",
+    "kerf-bim",
+    "kerf-imports",
+    "kerf-render",
+    "kerf-workers",
+    "kerf-composites",
+    "kerf-dental",
+    "kerf-manufacturing",
+    "kerf-marine",
+    "kerf-optics",
+    "kerf-piping",
+    "kerf-plm",
+]
+
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-xdist>=3.6.0",
+    "httpx>=0.27.0",
+]
+
+[tool.hatch.build.targets.wheel]
+# Root is a deps-only meta-package (real code lives in packages/*); ship an
+# empty wheel. Newer hatchling rejects `packages = []`; bypass-selection is
+# the documented way to allow a sourceless project.
+bypass-selection = true
+
+[tool.uv.workspace]
+members = [
+    "packages/kerf-1dsim",
+    "packages/kerf-aero",
+    "packages/kerf-api",
+    "packages/kerf-apparel",
+    "packages/kerf-costing",
+    "packages/kerf-entertainment",
+    "packages/kerf-auth",
+    "packages/kerf-bim",
+    "packages/kerf-cad-core",
+    "packages/kerf-cam",
+    "packages/kerf-cfd",
+    "packages/kerf-chat",
+    "packages/kerf-civil",
+    "packages/kerf-cli",
+    "packages/kerf-composites",
+    "packages/kerf-core",
+    "packages/kerf-dental",
+    "packages/kerf-desktop",
+    "packages/kerf-electronics",
+    "packages/kerf-energy",
+    "packages/kerf-fem",
+    "packages/kerf-firmware",
+    "packages/kerf-gdnt",
+    "packages/kerf-horology",
+    "packages/kerf-hvac",
+    "packages/kerf-imports",
+    "packages/kerf-interior",
+    "packages/kerf-landscape",
+    "packages/kerf-lca",
+    "packages/kerf-manufacturing",
+    "packages/kerf-marine",
+    "packages/kerf-mates",
+    "packages/kerf-microfluidics",
+    "packages/kerf-mold",
+    "packages/kerf-motion",
+    "packages/kerf-optics",
+    "packages/kerf-packaging",
+    "packages/kerf-parts",
+    "packages/kerf-partsgen",
+    "packages/kerf-piping",
+    "packages/kerf-plc",
+    "packages/kerf-pub",
+    "packages/kerf-render",
+    "packages/kerf-rules",
+    "packages/kerf-sdk",
+    "packages/kerf-silicon",
+    "packages/kerf-slicing",
+    "packages/kerf-structural",
+    "packages/kerf-systems",
+    "packages/kerf-tess",
+    "packages/kerf-textiles",
+    "packages/kerf-topo",
+    "packages/kerf-v1",
+    "packages/kerf-wiring",
+    "packages/kerf-woodworking",
+    "packages/kerf-worker",
+    "packages/kerf-workers",
+    "packages/kerf-plm",
+]
+
+[tool.uv.sources]
+kerf-1dsim = { workspace = true }
+kerf-aero = { workspace = true }
+kerf-api = { workspace = true }
+kerf-apparel = { workspace = true }
+kerf-costing = { workspace = true }
+kerf-entertainment = { workspace = true }
+kerf-auth = { workspace = true }
+kerf-bim = { workspace = true }
+kerf-cad-core = { workspace = true }
+kerf-cam = { workspace = true }
+kerf-cfd = { workspace = true }
+kerf-chat = { workspace = true }
+kerf-civil = { workspace = true }
+kerf-cli = { workspace = true }
+kerf-composites = { workspace = true }
+kerf-core = { workspace = true }
+kerf-dental = { workspace = true }
+kerf-desktop = { workspace = true }
+kerf-electronics = { workspace = true }
+kerf-energy = { workspace = true }
+kerf-fem = { workspace = true }
+kerf-firmware = { workspace = true }
+kerf-gdnt = { workspace = true }
+kerf-horology = { workspace = true }
+kerf-hvac = { workspace = true }
+kerf-imports = { workspace = true }
+kerf-interior = { workspace = true }
+kerf-landscape = { workspace = true }
+kerf-lca = { workspace = true }
+kerf-manufacturing = { workspace = true }
+kerf-marine = { workspace = true }
+kerf-mates = { workspace = true }
+kerf-microfluidics = { workspace = true }
+kerf-mold = { workspace = true }
+kerf-motion = { workspace = true }
+kerf-optics = { workspace = true }
+kerf-packaging = { workspace = true }
+kerf-parts = { workspace = true }
+kerf-partsgen = { workspace = true }
+kerf-piping = { workspace = true }
+kerf-plc = { workspace = true }
+kerf-pub = { workspace = true }
+kerf-render = { workspace = true }
+kerf-rules = { workspace = true }
+kerf-sdk = { workspace = true }
+kerf-silicon = { workspace = true }
+kerf-slicing = { workspace = true }
+kerf-structural = { workspace = true }
+kerf-systems = { workspace = true }
+kerf-tess = { workspace = true }
+kerf-textiles = { workspace = true }
+kerf-topo = { workspace = true }
+kerf-v1 = { workspace = true }
+kerf-wiring = { workspace = true }
+kerf-woodworking = { workspace = true }
+kerf-worker = { workspace = true }
+kerf-workers = { workspace = true }
+kerf-plm = { workspace = true }
+
+[tool.pytest.ini_options]
+# DEFAULT TIER — the load-bearing product packages only.
+#
+# A bare `pytest` runs exactly this set, and this set is expected to be GREEN.
+# That is the whole point: a red default is indistinguishable from background
+# noise, so anything not currently green lives behind an explicit, documented
+# command instead of being silently mixed in here. See docs/TESTING.md for the
+# full tier map, the measured numbers, and the known root causes.
+#
+# Deliberately NOT here:
+#   * packages/kerf-cad-core/tests — load-bearing geometry kernel, but ~38.8k
+#     tests / ~75 min and 17 known failures + 2 non-terminating files. Run it
+#     explicitly: `pytest packages/kerf-cad-core/tests` (see docs/TESTING.md).
+#   * the remaining 21 engineering-domain packages (fem/cam/bim/electronics/
+#     mold/...) — experimental tier, several are red. `make test-domains`.
+#     kerf-rules moved into the default tier below: it is green and small
+#     (69 tests), and its scope (a KBE rules engine invoked by product code)
+#     makes it load-bearing rather than a domain-simulation package.
+#   * kerf-billing has NO tests to add — the package was removed entirely in
+#     6f0e66ba ("kerf is 100% MIT free software"); nothing under
+#     packages/kerf-billing/ is tracked in git any more. If you see it
+#     mentioned as a default-tier gap, that reference is stale.
+#   * packages/kerf-v1/tests, packages/kerf-workers/tests — listed here for a
+#     long time but neither directory has ever existed; pytest skipped them
+#     silently. Removed rather than left as decorative entries.
+testpaths = [
+    "packages/kerf-cli/tests",
+    "packages/kerf-core/tests",
+    "packages/kerf-auth/tests",
+    "packages/kerf-api/tests",
+    "packages/kerf-chat/tests",
+    "packages/kerf-pub/tests",
+    "packages/kerf-sdk/tests",
+    "packages/kerf-imports/tests",
+    "packages/kerf-tess/tests",
+    "packages/kerf-topo/tests",
+    "packages/kerf-mates/tests",
+    "packages/kerf-render/tests",
+    "packages/kerf-parts/tests",
+    "packages/kerf-partsgen/tests",
+    "packages/kerf-worker/tests",
+    "packages/kerf-plm/tests",
+    "packages/kerf-rules/tests",
+    "tests/install",
+    "tests/perf",
+]
+asyncio_mode = "auto"
+# importlib mode lets multiple plugin tests/ dirs coexist without conflicting
+# package paths.
+# Ignore tests for known-broken untracked straggler modules (sysml1d, explicit,
+# si_refvalues, tracecurrent_refvalues). They are partial implementations from
+# interrupted prior work; the test files remain in the working tree but the
+# modules need a focused hardening pass. Drop the corresponding --ignore line
+# once each module turns its suite green.
+addopts = "--import-mode=importlib"
+# `slow` is used by packages/kerf-cad-core/tests (deselect via `-m "not
+# slow"`). Registered HERE, not in kerf-cad-core's own pyproject.toml, because
+# this is the ONLY [tool.pytest.ini_options] table in the whole repo — see the
+# note below.
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    # Postgres is OPTIONAL in Kerf — a default install runs on embedded SQLite
+    # at ~/.kerf/kerf.db. Tests that genuinely need Postgres carry this marker
+    # AND skip themselves unless DATABASE_URL is set, so the core gate never
+    # depends on a database server. Run them deliberately with:
+    #   DATABASE_URL=postgres://... pytest -m postgres
+    "postgres: requires a real Postgres instance (optional; not part of core testing)",
+]
+
+# ---------------------------------------------------------------------------
+# Why this is the ONLY [tool.pytest.ini_options] table in the repo
+# ---------------------------------------------------------------------------
+# Every packages/kerf-*/pyproject.toml used to carry its own small
+# [tool.pytest.ini_options] table (testpaths/asyncio_mode/markers/pythonpath).
+# That was a footgun: pytest resolves `rootdir` (and its whole config) to the
+# NEAREST pyproject.toml walking up from the invocation's args that contains
+# a [tool.pytest.ini_options] table — a pyproject.toml without that table is
+# skipped and the walk continues further up. So any single-package-scoped
+# invocation (`pytest packages/kerf-core/tests/`, `make test-kernel`, an IDE
+# test runner, a future CI job scoped to one package) silently stopped at the
+# package's own table and never reached this one, which meant:
+#   1. the repo-root conftest.py never loaded, so its Python-3.13
+#      asyncio.get_event_loop compat shim never installed, and any later
+#      legacy get_event_loop().run_until_complete(...) call raised
+#      "There is no current event loop in thread 'MainThread'" for the rest
+#      of that pytest process.
+#   2. addopts = "--import-mode=importlib" below was silently replaced by
+#      pytest's default `prepend` import mode.
+# Deleting the per-package tables (instead of e.g. copying addopts into each
+# one, or forcing -c/--rootdir on every call site) fixes this structurally:
+# with no other [tool.pytest.ini_options] table anywhere in the tree, EVERY
+# pytest invocation — however scoped, run by however careless a command —
+# resolves rootdir up to this file, no flags required. Full diagnosis, the
+# proven repro, and the alternatives considered are in decisions.md ("pytest
+# rootdir footgun", 2026-08-09). Do not add a new
+# [tool.pytest.ini_options] table to any packages/*/pyproject.toml — if a new
+# package needs a package-specific pytest option (e.g. a marker), add it here
+# with a comment noting which package it's for, the way `slow` is above.
