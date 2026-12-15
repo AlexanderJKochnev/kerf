@@ -7,6 +7,7 @@ services:
         KERF_PERSONA: ${KERF_PERSONA:-mech}   # "mech" достаточно для механического CAD; "full" тяжелее
     container_name: kerf
     restart: unless-stopped
+    command: sh -c "kerf-server --migrate && kerf-server --host 0.0.0.0 --port 8080"
     # ports:
     #   - "127.0.0.1:8080:8080"   # Только локально, nginx проксирует снаружи
     environment:
