@@ -65,7 +65,7 @@ RUN uv pip install --system --no-cache -e ".[$KERF_PERSONA]"
 
 # Embed the compiled frontend.
 COPY --from=frontend /app/dist /app/dist
-
+RUN pip install cryptography
 ENV PYTHONUNBUFFERED=1
 ENV PORT=8080
 ENV KERF_FRONTEND_DIST=/app/dist

@@ -22,3 +22,6 @@ async def main():
 
 asyncio.run(main())
 "
+
+# criptography добавить эту строку в Dockerfile
+RUN pip install cryptography
