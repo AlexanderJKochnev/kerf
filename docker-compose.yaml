@@ -26,6 +26,7 @@ services:
       start_period: 10s
     networks:
       nginx_gateway_shared_network:
+      vllm_network:
 
 volumes:
   kerf-home:
