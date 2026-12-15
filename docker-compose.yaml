@@ -35,3 +35,6 @@ networks:
   nginx_gateway_shared_network:
     driver: bridge
     external: true
+  vllm_network:
+    driver: bridge
+    external: true
