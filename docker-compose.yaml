@@ -16,8 +16,8 @@ services:
       - JWT_SECRET=${JWT_SECRET:-change-me-random}
       - PASSWORD_PEPPER=${PASSWORD_PEPPER:-change-me-random}
     volumes:
-      - ${BIND_VOLUMES}/{PROJECT_NAME}/kerf-home:/root/.kerf                 # SQLite база и состояние
-      - ${BIND_VOLUMES}/{PROJECT_NAME}/kerf-storage:/data/storage            # файлы проектов
+      - ${BIND_VOLUMES}/${PROJECT_NAME}/kerf-home:/root/.kerf                 # SQLite база и состояние
+      - ${BIND_VOLUMES}/${PROJECT_NAME}/kerf-storage:/data/storage            # файлы проектов
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/healthz"]
       interval: 30s
